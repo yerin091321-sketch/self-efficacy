@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>자기효능감 체크인</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;background:#f5f5f4;color:#1a1a1a;min-height:100vh;padding:.75rem}
+.app{max-width:640px;margin:0 auto;background:#fff;border-radius:16px;padding:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.screen{display:none}.screen.active{display:block}
+.header{padding-bottom:.85rem;border-bottom:1px solid #e5e5e5;margin-bottom:1.25rem}
+.header h1{font-size:19px;font-weight:600}
+.header p{font-size:13px;color:#6b7280;margin-top:3px}
+.tab-bar{display:flex;gap:3px;margin-bottom:1.25rem;background:#f3f4f6;border-radius:10px;padding:3px}
+.tab{flex:1;padding:8px 4px;border:none;background:transparent;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:#6b7280;transition:all .15s;touch-action:manipulation}
+.tab.active{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.1rem;margin-bottom:.85rem}
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:13px;color:#374151;margin-bottom:5px;font-weight:500}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:#fff;color:#111;outline:none;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#111;transition:all .15s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:active{background:#f3f4f6;transform:scale(0.98)}
+.btn.primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn.primary:active{background:#333}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+/* 질문 카드 */
+.q-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1rem;margin-bottom:.7rem}
+.q-meta{font-size:11px;color:#9ca3af;margin-bottom:4px}
+.q-text{font-size:14px;color:#111;margin-bottom:.85rem;line-height:1.65}
+.scale-wrap{display:flex;flex-direction:column;gap:6px}
+.scale-labels{display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;padding:0 2px}
+.scale-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+/* 핵심: 터치/클릭 모두 잡히는 scale-btn */
+.scale-btn{
+  height:42px;border:1.5px solid #d1d5db;border-radius:8px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  background:#fff;color:#6b7280;
+  transition:background .1s,border-color .1s,color .1s;
+  touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
+  /* pointer-events 반드시 auto */
+  pointer-events:auto;
+  /* iOS에서 버튼처럼 보이게 */
+  -webkit-appearance:none;appearance:none;
+}
+.scale-btn:active{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8}
+.scale-btn.sel{background:#EFF6FF;border-color:#3b82f6;color:#1d4ed8;font-weight:700}
+.prog-bar{height:4px;background:#f3f4f6;border-radius:2px;margin-bottom:1.25rem}
+.prog-fill{height:100%;background:#3b82f6;border-radius:2px;transition:width .3s}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.85rem}
+.metric{background:#f9fafb;border-radius:10px;padding:.75rem;text-align:center}
+.metric .val{font-size:20px;font-weight:700;color:#111}
+.metric .lbl{font-size:11px;color:#6b7280;margin-top:2px}
+.result-lv{display:flex;align-items:center;gap:10px;padding:.9rem 1rem;border-radius:12px;margin-bottom:.85rem}
+.result-lv.high{background:#f0fdf4;border:1px solid #86efac}
+.result-lv.mid{background:#fffbeb;border:1px solid #fcd34d}
+.result-lv.low{background:#fef2f2;border:1px solid #fca5a5}
+.lv-icon{font-size:26px}
+.lv-title{font-size:14px;font-weight:700}
+.lv-desc{font-size:12px;color:#6b7280;margin-top:2px;line-height:1.5}
+.badge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600}
+.badge.high{background:#dcfce7;color:#15803d}
+.badge.mid{background:#fef9c3;color:#a16207}
+.badge.low{background:#fee2e2;color:#b91c1c}
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid #f3f4f6}
+.hist-item:last-child{border-bottom:none}
+.hist-score{font-size:14px;font-weight:700}
+.hist-date{font-size:11px;color:#9ca3af;margin-top:1px}
+.t-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid #f3f4f6}
+.t-row:last-child{border-bottom:none}
+.t-name{font-size:14px;font-weight:600}
+.t-info{font-size:12px;color:#6b7280;margin-top:1px}
+.empty{text-align:center;padding:2rem 0;color:#9ca3af;font-size:13px;line-height:1.7}
+.divider{height:1px;background:#f3f4f6;margin:1rem 0}
+.sec-title{font-size:11px;font-weight:700;color:#6b7280;margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.06em}
+.src-box{padding:.65rem .9rem;background:#f9fafb;border-radius:8px;margin-bottom:.4rem}
+.src-box strong{font-size:13px;color:#111;display:block;margin-bottom:2px}
+.src-box span{font-size:12px;color:#6b7280;line-height:1.5}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
+.top-bar h2{font-size:16px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:3px;background:#eff6ff;color:#1d4ed8;border-radius:100px;padding:3px 9px;font-size:11px;font-weight:600}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:.85rem;gap:8px}
+.page-info{font-size:12px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 로그인 -->
+<div class="screen active" id="s-login">
+  <div class="header">
+    <h1>자기효능감 체크인</h1>
+    <p>반두라(Bandura) 이론 기반 · 교육심리학 수업 연계</p>
+  </div>
+  <div class="card">
+    <div class="field"><label>이름</label><input type="text" id="ln" placeholder="이름 입력"></div>
+    <div class="field">
+      <label>학반</label>
+      <select id="lc">
+        <option value="">학반 선택</option>
+        <option value="1-1">1학년 1반</option>
+        <option value="1-2">1학년 2반</option>
+        <option value="1-3">1학년 3반</option>
+        <option value="1-4">1학년 4반</option>
+        <option value="1-5">1학년 5반</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn primary" onclick="doLogin()" style="flex:1">시작하기 →</button>
+      <button class="btn" onclick="goTeacher()"><i class="ti ti-chalkboard"></i> 교사용</button>
+    </div>
+  </div>
+  <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:.5rem">응답은 이 기기 브라우저에 자동 저장됩니다</p>
+</div>
+
+<!-- 학생 -->
+<div class="screen" id="s-student">
+  <div class="top-bar">
+    <h2 id="s-greet">안녕하세요!</h2>
+    <span class="chip"><i class="ti ti-device-floppy"></i> 자동저장</span>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" id="tab-check" onclick="switchTab('check')">자가진단</button>
+    <button class="tab" id="tab-hist" onclick="switchTab('hist')">나의 기록</button>
+    <button class="tab" id="tab-learn" onclick="switchTab('learn')">개념 학습</button>
+  </div>
+
+  <!-- 자가진단 -->
+  <div id="tc-check">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div id="q-wrap"></div>
+    <div class="nav-row">
+      <button class="btn" id="prev-btn" onclick="prevPage()"><i class="ti ti-arrow-left"></i> 이전</button>
+      <span class="page-info" id="page-info"></span>
+      <button class="btn primary" id="next-btn" onclick="nextPage()">다음 →</button>
+    </div>
+  </div>
+
+  <!-- 기록 -->
+  <div id="tc-hist" style="display:none">
+    <div class="card"><div class="sec-title">내 응답 기록</div><div id="hist-list"></div></div>
+    <div class="card" id="trend-card" style="display:none">
+      <div class="sec-title">점수 변화 추이</div>
+      <div style="position:relative;height:150px"><canvas id="trend-chart" aria-label="점수 변화">점수 변화</canvas></div>
+    </div>
+  </div>
+
+  <!-- 개념 학습 -->
+  <div id="tc-learn" style="display:none">
+    <div class="card">
+      <div class="sec-title">자기효능감이란?</div>
+      <p style="font-size:14px;line-height:1.8;color:#374151;margin-bottom:.85rem"><strong>반두라(Albert Bandura)</strong>가 제안한 개념으로, <em style="color:#1d4ed8">"내가 특정 과제를 성공적으로 해낼 수 있다"</em>는 믿음이에요. 학습 동기와 성취에 직접 영향을 미칩니다.</p>
+      <div class="sec-title">4가지 원천</div>
+      <div class="src-box"><strong>① 성공 경험</strong><span>직접 성공한 경험이 가장 강력한 원천이에요.</span></div>
+      <div class="src-box"><strong>② 대리 경험</strong><span>비슷한 사람이 성공하는 걸 보며 "나도 할 수 있다"고 느껴요.</span></div>
+      <div class="src-box"><strong>③ 언어적 설득</strong><span>선생님·친구의 격려와 피드백이 믿음을 키워요.</span></div>
+      <div class="src-box"><strong>④ 생리적 상태</strong><span>시험 전 긴장을 "설렘"으로 해석하면 효능감이 올라가요.</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="btn" onclick="doLogout()" style="width:100%;font-size:13px"><i class="ti ti-logout"></i> 로그아웃</button>
+</div>
+
+<!-- 결과 -->
+<div class="screen" id="s-result">
+  <div class="header"><h1>진단 완료!</h1><p>오늘의 자기효능감 결과입니다</p></div>
+  <div id="res-lv"></div>
+  <div class="metric-grid" id="res-metrics"></div>
+  <div class="card">
+    <div class="sec-title">영역별 점수</div>
+    <div style="position:relative;height:210px"><canvas id="radar-chart" aria-label="영역별 결과">영역별 결과</canvas></div>
+  </div>
+  <div class="card" id="res-feedback"></div>
+  <div style="display:flex;gap:8px;margin-top:.5rem">
+    <button class="btn primary" onclick="goHist()" style="flex:1"><i class="ti ti-history"></i> 기록 보기</button>
+    <button class="btn" onclick="retake()">다시 하기</button>
+  </div>
+</div>
+
+<!-- 교사 대시보드 -->
+<div class="screen" id="s-teacher">
+  <div class="header"><h1>교사 대시보드</h1><p>전체 학생 현황 실시간 조회</p></div>
+  <div class="metric-grid" id="t-metrics"></div>
+  <div class="card">
+    <div class="sec-title">학반별 평균</div>
+    <div style="position:relative;height:160px"><canvas id="class-chart" aria-label="학반별 평균">학반별 평균</canvas></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem">
+      <div class="sec-title" style="margin-bottom:0">학생 목록</div>
+      <select id="cf" onchange="renderTeacher()" style="font-size:12px;padding:5px 8px;border:1px solid #d1d5db;border-radius:8px;background:#fff">
+        <option value="all">전체</option>
+        <option value="1-1">1-1</option><option value="1-2">1-2</option>
+        <option value="1-3">1-3</option><option value="1-4">1-4</option>
+        <option value="1-5">1-5</option>
+      </select>
+    </div>
+    <div id="t-list"></div>
+  </div>
+  <div class="divider"></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" onclick="showScreen('s-login')" style="flex:1"><i class="ti ti-arrow-left"></i> 돌아가기</button>
+    <button class="btn" onclick="clearAll()" style="color:#b91c1c;border-color:#fca5a5"><i class="ti ti-trash"></i> 초기화</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── 데이터 ──
+const QS=[
+  {id:'q1',d:'학습 자신감',t:'나는 어려운 문제도 끝까지 풀어낼 수 있다고 믿는다.'},
+  {id:'q2',d:'학습 자신감',t:'나는 새로운 내용을 배울 때 잘 이해할 수 있을 것이라 생각한다.'},
+  {id:'q3',d:'과제 수행',t:'나는 과제가 어렵더라도 포기하지 않고 시도한다.'},
+  {id:'q4',d:'과제 수행',t:'나는 계획한 것을 실제로 실행할 수 있다.'},
+  {id:'q5',d:'대인관계',t:'나는 친구들과 의견 충돌이 생겨도 잘 해결할 수 있다.'},
+  {id:'q6',d:'대인관계',t:'나는 모둠 활동에서 내 역할을 잘 수행할 수 있다.'},
+  {id:'q7',d:'자기조절',t:'나는 공부할 때 집중력을 유지할 수 있다.'},
+  {id:'q8',d:'자기조절',t:'나는 유혹을 이기고 해야 할 일을 먼저 할 수 있다.'},
+  {id:'q9',d:'목표 설정',t:'나는 내가 원하는 것을 이루기 위한 목표를 세울 수 있다.'},
+  {id:'q10',d:'목표 설정',t:'나는 목표를 세우면 끝까지 도달하기 위해 노력한다.'},
+];
+const DOMAINS=['학습 자신감','과제 수행','대인관계','자기조절','목표 설정'];
+const PG=2, PAGES=Math.ceil(QS.length/PG);
+let user=null, ans={}, pg=0, charts={};
+
+// ── 스토리지 ──
+function getDB(){try{return JSON.parse(localStorage.getItem('se')||'{}')}catch{return{}}}
+function setDB(d){try{localStorage.setItem('se',JSON.stringify(d))}catch{}}
+function key(n,c){return c+'__'+n}
+
+function saveResp(k,n,c,a){
+  const db=getDB();
+  if(!db[k])db[k]={name:n,cls:c,history:[]};
+  db[k].history.push({date:new Date().toISOString(),score:score(a),ds:domainScores(a),a});
+  db[k].name=n; db[k].cls=c;
+  setDB(db);
+}
+
+// ── 계산 ──
+function score(a){const v=Object.values(a);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length*20):0}
+function domainScores(a){return DOMAINS.map(d=>{const qs=QS.filter(q=>q.d===d);const v=qs.map(q=>a[q.id]||0);return Math.round(v.reduce((x,y)=>x+y,0)/v.length*20)})}
+
+// ── 화면 전환 ──
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+// ── 로그인 ──
+function doLogin(){
+  const n=document.getElementById('ln').value.trim();
+  const c=document.getElementById('lc').value;
+  if(!n){alert('이름을 입력하세요');return}
+  if(!c){alert('학반을 선택하세요');return}
+  user={name:n,cls:c,key:key(n,c)};
+  document.getElementById('s-greet').textContent='안녕하세요, '+n+'님!';
+  ans={}; pg=0;
+  renderQ();
+  showScreen('s-student');
+  switchTab('check');
+}
+function doLogout(){user=null;showScreen('s-login')}
+function goTeacher(){renderTeacher();showScreen('s-teacher')}
+
+// ── 탭 ──
+function switchTab(tab){
+  ['check','hist','learn'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+    document.getElementById('tc-'+t).style.display=t===tab?'block':'none';
+  });
+  if(tab==='hist')renderHist();
+}
+
+// ── 문항 렌더링 ──
+function renderQ(){
+  const s=pg*PG, e=Math.min(s+PG,QS.length);
+  const pct=Math.round(pg/PAGES*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('page-info').textContent=(pg+1)+' / '+PAGES;
+  document.getElementById('prev-btn').disabled=pg===0;
+
+  // 이 페이지 모두 답했는지 확인
+  const pageQs=QS.slice(s,e);
+  const allDone=pageQs.every(q=>ans[q.id]!=null);
+  const isLast=pg===PAGES-1;
+  const nb=document.getElementById('next-btn');
+  nb.textContent=isLast?'제출하기 ✓':'다음 →';
+  nb.disabled=!allDone;
+
+  const wrap=document.getElementById('q-wrap');
+  wrap.innerHTML='';
+  pageQs.forEach((q,i)=>{
+    const gi=s+i;
+    const card=document.createElement('div');
+    card.className='q-card';
+    card.innerHTML=
+      '<div class="q-meta">'+q.d+' · Q'+(gi+1)+'</div>'+
+      '<div class="q-text">'+q.t+'</div>'+
+      '<div class="scale-wrap">'+
+        '<div class="scale-labels"><span>전혀 아니다</span><span>매우 그렇다</span></div>'+
+        '<div class="scale-btns" id="sb-'+q.id+'">'+
+          [1,2,3,4,5].map(v=>
+            '<button type="button" class="scale-btn'+(ans[q.id]===v?' sel':'')+'" data-qid="'+q.id+'" data-val="'+v+'">'+v+'</button>'
+          ).join('')+
+        '</div>'+
+      '</div>';
+    wrap.appendChild(card);
+  });
+
+  // 이벤트 바인딩: touchend + click 둘 다 (중복 방지 플래그)
+  wrap.querySelectorAll('.scale-btn').forEach(btn=>{
+    let touched=false;
+    btn.addEventListener('touchend', function(e){
+      e.preventDefault();
+      touched=true;
+      pickAns(this.dataset.qid, parseInt(this.dataset.val));
+    }, {passive:false});
+    btn.addEventListener('click', function(){
+      if(touched){touched=false;return}
+      pickAns(this.dataset.qid, parseInt(this.dataset.val));
+    });
+  });
+}
+
+function pickAns(qid, val){
+  ans[qid]=val;
+  // 해당 질문 버튼 UI 업데이트
+  document.querySelectorAll('#sb-'+qid+' .scale-btn').forEach((b,i)=>{
+    b.classList.toggle('sel', i+1===val);
+  });
+  // 현재 페이지 모두 답했으면 next 활성화
+  const s=pg*PG, e=Math.min(s+PG,QS.length);
+  const allDone=QS.slice(s,e).every(q=>ans[q.id]!=null);
+  document.getElementById('next-btn').disabled=!allDone;
+}
+
+function nextPage(){
+  if(pg<PAGES-1){pg++;renderQ();document.getElementById('q-wrap').scrollIntoView({behavior:'smooth',block:'start'})}
+  else submit();
+}
+function prevPage(){if(pg>0){pg--;renderQ()}}
+
+function submit(){
+  if(QS.some(q=>ans[q.id]==null)){alert('모든 문항에 응답해주세요');return}
+  saveResp(user.key,user.name,user.cls,ans);
+  showResult();
+}
+
+// ── 결과 ──
+function showResult(){
+  const sc=score(ans), ds=domainScores(ans);
+  let lc,li,lt,ld;
+  if(sc>=70){lc='high';li='🌟';lt='높은 자기효능감';ld='스스로에 대한 믿음이 강해요! 이 에너지를 유지하세요.'}
+  else if(sc>=50){lc='mid';li='🌱';lt='성장 중인 자기효능감';ld='좋은 방향이에요. 작은 성공 경험을 더 쌓아보세요!'}
+  else{lc='low';li='💪';lt='자기효능감 키우는 중';ld='지금 이 순간이 시작점이에요. 한 걸음씩 나아가봐요.'}
+
+  document.getElementById('res-lv').innerHTML=
+    '<div class="result-lv '+lc+'"><div class="lv-icon">'+li+'</div><div><div class="lv-title">'+lt+'</div><div class="lv-desc">'+ld+'</div></div></div>';
+
+  document.getElementById('res-metrics').innerHTML=
+    '<div class="metric"><div class="val">'+sc+'</div><div class="lbl">종합 점수</div></div>'+
+    DOMAINS.map((d,i)=>'<div class="metric"><div class="val">'+ds[i]+'</div><div class="lbl">'+d+'</div></div>').join('');
+
+  const mx=ds.indexOf(Math.max(...ds)), mn=ds.indexOf(Math.min(...ds));
+  document.getElementById('res-feedback').innerHTML=
+    '<div class="sec-title">강점 & 성장 포인트</div>'+
+    '<p style="font-size:13px;line-height:1.8;color:#374151">'+
+    '<strong>'+DOMAINS[mx]+'</strong>('+ds[mx]+'점)이 가장 높아요. 이 강점을 다른 영역에 활용해보세요!<br>'+
+    '<strong>'+DOMAINS[mn]+'</strong>('+ds[mn]+'점)은 성장할 여지가 있어요. 수업에서 함께 탐구해봐요.</p>';
+
+  showScreen('s-result');
+  setTimeout(()=>{
+    if(charts.radar)charts.radar.destroy();
+    charts.radar=new Chart(document.getElementById('radar-chart').getContext('2d'),{
+      type:'radar',
+      data:{labels:DOMAINS,datasets:[{label:'내 점수',data:ds,backgroundColor:'rgba(59,130,246,.15)',borderColor:'#3b82f6',borderWidth:2,pointBackgroundColor:'#3b82f6',pointRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:25,font:{size:10}},pointLabels:{font:{size:11}}}}}
+    });
+  },80);
+}
+
+function goHist(){showScreen('s-student');switchTab('hist')}
+function retake(){ans={};pg=0;renderQ();showScreen('s-student');switchTab('check')}
+
+// ── 기록 ──
+function renderHist(){
+  if(!user)return;
+  const db=getDB(), ud=db[user.key]||{history:[]};
+  const el=document.getElementById('hist-list');
+  if(!ud.history.length){
+    el.innerHTML='<div class="empty">아직 기록이 없어요<br>자가진단을 완료하면 여기에 쌓여요.</div>';
+    document.getElementById('trend-card').style.display='none'; return;
+  }
+  el.innerHTML=ud.history.slice().reverse().map(h=>{
+    const d=new Date(h.date);
+    const ds=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const lv=h.score>=70?'high':h.score>=50?'mid':'low';
+    const lb=h.score>=70?'높음':h.score>=50?'보통':'낮음';
+    return `<div class="hist-item"><div><div class="hist-score">${h.score}점</div><div class="hist-date">${ds}</div></div><span class="badge ${lv}">${lb}</span></div>`;
+  }).join('');
+
+  if(ud.history.length>=2){
+    document.getElementById('trend-card').style.display='block';
+    setTimeout(()=>{
+      if(charts.trend)charts.trend.destroy();
+      charts.trend=new Chart(document.getElementById('trend-chart').getContext('2d'),{
+        type:'line',
+        data:{labels:ud.history.map((_,i)=>`${i+1}회`),datasets:[{label:'점수',data:ud.history.map(h=>h.score),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.1)',borderWidth:2,pointRadius:4,fill:true,tension:.3}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{stepSize:25,font:{size:10}}}}}
+      });
+    },50);
+  } else document.getElementById('trend-card').style.display='none';
+}
+
+// ── 교사 ──
+function renderTeacher(){
+  const db=getDB(), filter=document.getElementById('cf')?.value||'all';
+  let all=Object.values(db);
+  if(filter!=='all')all=all.filter(u=>u.cls===filter);
+  const entries=all.flatMap(u=>(u.history||[]).map(h=>({...h,name:u.name,cls:u.cls})));
+  const total=entries.length, avg=total?Math.round(entries.reduce((a,b)=>a+b.score,0)/total):0;
+  const low=entries.filter(e=>e.score<50).length;
+  document.getElementById('t-metrics').innerHTML=
+    `<div class="metric"><div class="val">${all.length}</div><div class="lbl">참여 학생</div></div>`+
+    `<div class="metric"><div class="val">${total}</div><div class="lbl">총 응답</div></div>`+
+    `<div class="metric"><div class="val">${avg}</div><div class="lbl">평균 점수</div></div>`;
+
+  const cm={};entries.forEach(e=>{if(!cm[e.cls])cm[e.cls]={s:0,n:0};cm[e.cls].s+=e.score;cm[e.cls].n++});
+  const cl=Object.keys(cm), ca=cl.map(c=>Math.round(cm[c].s/cm[c].n));
+  setTimeout(()=>{
+    if(charts.cls)charts.cls.destroy();
+    if(!cl.length)return;
+    charts.cls=new Chart(document.getElementById('class-chart').getContext('2d'),{
+      type:'bar',
+      data:{labels:cl,datasets:[{label:'평균',data:ca,backgroundColor:'rgba(59,130,246,.7)',borderColor:'#1d4ed8',borderWidth:1}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{stepSize:25,font:{size:10}}},x:{ticks:{autoSkip:false}}}}
+    });
+  },50);
+
+  const latest=all.map(u=>{const l=(u.history||[]).slice(-1)[0];return l?{...l,name:u.name,cls:u.cls,cnt:(u.history||[]).length}:null}).filter(Boolean);
+  const el=document.getElementById('t-list');
+  if(!latest.length){el.innerHTML='<div class="empty">아직 응답 데이터가 없습니다</div>';return}
+  el.innerHTML=latest.sort((a,b)=>a.score-b.score).map(u=>{
+    const lv=u.score>=70?'high':u.score>=50?'mid':'low';
+    const lb=u.score>=70?'양호':u.score>=50?'보통':'주의';
+    return `<div class="t-row"><div><div class="t-name">${u.name}</div><div class="t-info">${u.cls} · ${u.cnt}회 응답</div></div><div style="display:flex;align-items:center;gap:7px"><span style="font-size:14px;font-weight:700">${u.score}점</span><span class="badge ${lv}">${lb}</span></div></div>`;
+  }).join('');
+}
+
+function clearAll(){if(confirm('모든 학생 데이터를 초기화할까요?\n되돌릴 수 없습니다.')){localStorage.removeItem('se');renderTeacher();alert('초기화 완료')}}
+</script>
+</body>
+</html>
